@@ -1,0 +1,14 @@
+{
+  "name": "cargovibe-parking",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Truck parking request management - Azure Functions API + Expo mobile app",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:shared": "npm run build --workspace @cargovibe/shared",
+    "test:shared": "npm run test --workspace @cargovibe/shared"
+  }
+}
