@@ -83,6 +83,44 @@ overlapping active request already holds the spot.
 
 ---
 
+## Known gap: two type assertions the compiler cannot verify
+
+The service narrows with `as` in two places:
+
+- `input as CreateParkingRequestInput`, after `validateCreateRequest` returns
+  no errors.
+- `spot as string`, after checking it is a non-empty string.
+
+Both are correct today, but an assertion is a promise the compiler does not
+check. If `validateCreateRequest` ever stopped checking a field, the first
+assertion would silently lie and an unchecked value would flow through.
+
+With more time: give the validator a type-guard signature
+(`input is CreateParkingRequestInput`) so the narrowing is proven rather than
+asserted, and the two stay in sync by construction.
+
+---
+
+## Status-change failures split between 400 and 409
+
+Not every rejected status change is the same kind of failure:
+
+- 400 - the body is unusable: an unrecognised status value, or approving with
+  no `parkingSpotId`.
+- 409 - the body is fine but conflicts with the request's current state: the
+  request is already final, or the transition is not reachable from here.
+
+The same body that earns a 409 on a `pending` request succeeds on an
+`approved` one, which is what makes it a conflict rather than bad input.
+
+Consequence: the service calls the shared primitives (`isParkingStatus`,
+`isFinalStatus`, `canTransition`) directly rather than `validateStatusChange`,
+because that helper returns one flat error list and cannot say which failures
+are which. `validateStatusChange` stays for the mobile app, which wants a
+single yes/no before enabling a button.
+
+---
+
 ## Monorepo: npm workspaces
 
 No Turborepo or Nx. Three packages, no build pipeline worth orchestrating.
