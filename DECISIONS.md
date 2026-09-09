@@ -29,6 +29,39 @@ constraint here.
 
 ---
 
+## Runtime: Node 24 verified, not assumed
+
+Azure Functions documents support for Node 18/20/22. Development machine runs
+Node 24.14.1, so a throwaway `/health` endpoint was built and run before any
+business logic, to confirm the host starts at all.
+
+Core Tools 4.14.0 / Functions runtime 4.1052 served requests on Node 24 with no
+warning. README states the tested version rather than implying Microsoft
+supports 24.
+
+---
+
+## Internal workspace deps use a caret range, not an exact pin
+
+`"@cargovibe/shared": "^1.0.0"`, not `"1.0.0"`.
+
+An exact pin stops matching the local workspace the moment `shared` is
+version-bumped. npm then tries to fetch a private package from the public
+registry and fails with a "not found" error that points nowhere near the cause.
+
+---
+
+## Repository interface is async, though the store is synchronous
+
+Every repository method returns a Promise even though an in-memory array needs
+no waiting.
+
+A synchronous interface would leak: swapping in a real database later would
+force every caller - service layer, handlers, tests - to change. One keyword now
+keeps the swap to a single file.
+
+---
+
 ## Monorepo: npm workspaces
 
 No Turborepo or Nx. Three packages, no build pipeline worth orchestrating.
