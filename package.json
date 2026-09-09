@@ -8,7 +8,11 @@
     "apps/*"
   ],
   "scripts": {
+    "build": "npm run build --workspaces --if-present",
     "build:shared": "npm run build --workspace @cargovibe/shared",
-    "test:shared": "npm run test --workspace @cargovibe/shared"
+    "test": "npm run build:shared && npm run test --workspaces --if-present",
+    "test:shared": "npm run test --workspace @cargovibe/shared",
+    "test:api": "npm run build:shared && npm run test --workspace @cargovibe/api",
+    "start:api": "npm run start --workspace @cargovibe/api"
   }
 }
