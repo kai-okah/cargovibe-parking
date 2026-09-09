@@ -62,6 +62,27 @@ keeps the swap to a single file.
 
 ---
 
+## Known gap: spot occupancy is not checked
+
+Approving a request requires a `parkingSpotId` but does not verify the spot is
+free. Two requests can be approved onto the same spot.
+
+The brief requires only that a spot is provided, so this is compliant - but a
+real yard cannot double-book a space.
+
+Not implemented because it is bigger than it looks:
+- Occupancy is time-bounded. Two requests may share a spot if their windows do
+  not overlap, so the check is window overlap, not spot equality.
+- Occupancy is status-dependent. Only `approved` and `checked_in` hold a spot;
+  `checked_out` and `rejected` release it.
+- It needs a query by something other than id (`findActiveBySpot(spot, from,
+  until)`), which is the first case the id-keyed Map does not serve.
+
+With more time: add that repository method and reject approval when an
+overlapping active request already holds the spot.
+
+---
+
 ## Monorepo: npm workspaces
 
 No Turborepo or Nx. Three packages, no build pipeline worth orchestrating.

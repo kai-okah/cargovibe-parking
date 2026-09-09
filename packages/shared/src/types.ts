@@ -1,9 +1,4 @@
-/**
- * Domain types for parking requests.
- *
- * These are shared by the API and the mobile app so both sides describe the
- * same domain with the same names.
- */
+/** Domain types for parking requests.*/
 
 /** Kind of truck the request is for. */
 export type TruckType = 'solo' | 'semi' | 'tanker';
@@ -44,13 +39,7 @@ export interface ParkingRequest {
   note?: string;
 }
 
-/**
- * Fields a client may supply when creating a request.
- *
- * `id` and `status` are deliberately absent: the server assigns the id and
- * every request starts as `pending`, so a client cannot create a
- * pre-approved request.
- */
+/** Fields a client may supply when creating a request.*/
 export interface CreateParkingRequestInput {
   driverName: string;
   licensePlate: string;
@@ -60,12 +49,7 @@ export interface CreateParkingRequestInput {
   note?: string;
 }
 
-/**
- * Fields a client may supply when changing a status.
- *
- * `parkingSpotId` travels with the change because it is required by the
- * transition into `approved`.
- */
+/** Fields a client may supply when changing a status. */
 export interface UpdateParkingStatusInput {
   status: ParkingStatus;
   parkingSpotId?: string;
