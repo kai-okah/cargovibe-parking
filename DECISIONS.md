@@ -121,6 +121,25 @@ single yes/no before enabling a button.
 
 ---
 
+## local.settings.json is committed, against the usual convention
+
+Azure projects normally gitignore `local.settings.json` because it holds
+connection strings and keys. Ours holds none: a runtime declaration, an empty
+storage string, and a CORS setting.
+
+Committed anyway because the Functions host refuses to start without it -
+`func start` fails with "Worker runtime cannot be 'None'". A reviewer cloning
+the repo would hit that error before seeing any of the code. Shipping a
+`.example` file instead would trade that for a setup step they might skip.
+
+The ignore rule goes back the moment the file holds a secret. A note in
+`.gitignore` says so.
+
+`Host.CORS` is `*` so the Expo web build can call the API from its own port
+during development. A deployed API would list allowed origins instead.
+
+---
+
 ## Monorepo: npm workspaces
 
 No Turborepo or Nx. Three packages, no build pipeline worth orchestrating.

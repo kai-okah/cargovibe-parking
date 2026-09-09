@@ -1,6 +1,9 @@
 node_modules/
 dist/
 .expo/
-local.settings.json
 *.log
 .DS_Store
+
+# apps/api/local.settings.json is deliberately NOT ignored here - see DECISIONS.md.
+# It carries no secrets in this project, and the Functions host refuses to start
+# without it. Re-add the ignore rule the moment it holds a connection string.
