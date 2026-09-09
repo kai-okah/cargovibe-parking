@@ -13,6 +13,9 @@
     "test": "npm run build:shared && npm run test --workspaces --if-present",
     "test:shared": "npm run test --workspace @cargovibe/shared",
     "test:api": "npm run build:shared && npm run test --workspace @cargovibe/api",
-    "start:api": "npm run start --workspace @cargovibe/api"
+    "typecheck:mobile": "npm run typecheck --workspace @cargovibe/mobile",
+    "start:api": "npm run build:shared && npm run start --workspace @cargovibe/api",
+    "start:mobile": "npm run build:shared && npm run start --workspace @cargovibe/mobile",
+    "start:lan": "npm run lan --workspace @cargovibe/api"
   }
 }
