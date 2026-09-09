@@ -140,6 +140,40 @@ during development. A deployed API would list allowed origins instead.
 
 ---
 
+## Tests target the rules and the boundaries, not the plumbing
+
+158 tests across five files. Nothing tests that assignment works; each test
+pins a rule, an invariant, or a boundary the code could plausibly cross.
+
+What is covered and why:
+
+- **Status machine** - all 25 status pairs, checked against the case study's
+  rules restated independently of the table. Also that finality is derived
+  rather than listed, that the graph has no cycles, and that every status can
+  reach a final state so no request gets stuck.
+- **Validation** - one bad payload reports every bad field at once; ISO 8601
+  shape and timezone handling; and a regression block for impossible calendar
+  dates, since `Date.parse` silently rolled 2026-02-31 forward to 2026-03-03.
+- **Repository** - that `findAll` returns a copy, that `update` cannot
+  resurrect a deleted request, and that instances do not share state. The
+  known shallow-copy limitation is pinned by a test named as a limitation, so
+  changing it has to be deliberate.
+- **Service** - that a client cannot self-approve by sending a status on
+  create, and that each failure gets the right kind: bad input versus a
+  conflict with current state.
+- **Error wrapper** - that an unexpected error's message never reaches the
+  caller, and is logged server-side instead.
+
+What is deliberately not covered: the HTTP handlers. They only read the url,
+call the service and shape a response, so testing them would exercise Azure's
+request plumbing rather than any decision of ours. The endpoints were verified
+by hand against a running host instead.
+
+The suite was checked by mutation: introducing an illegal transition, removing
+the calendar-date check, and leaking the error message each made tests fail.
+
+---
+
 ## Monorepo: npm workspaces
 
 No Turborepo or Nx. Three packages, no build pipeline worth orchestrating.
