@@ -174,6 +174,55 @@ the calendar-date check, and leaking the error message each made tests fail.
 
 ---
 
+## Mobile: the shared status machine decides what the UI offers
+
+The detail screen calls `allowedTransitionsFrom(request.status)` - the same
+function the API enforces with - and renders one button per result. The screen
+cannot offer an action the API would reject, and a rule change lands on both
+sides at once.
+
+A request in a final state produces an empty list, so the actions section is
+not rendered at all rather than being rendered disabled.
+
+---
+
+## Mobile: hand-written hook instead of a data-fetching library
+
+Two screens and five endpoints have no overlapping-cache problem, which is what
+React Query and its relatives exist to solve. `useParkingRequests` is about
+forty lines and owns loading, error and refreshing state explicitly.
+
+A failed refresh keeps the list already on screen and shows the error quietly
+underneath; a failed first load has nothing to show, so the screen becomes the
+error with a retry.
+
+Revisit if server state ends up shared across many screens.
+
+---
+
+## Mobile: the API host is derived, not hardcoded
+
+`localhost` is correct on web, and wrong on a phone, where it means the phone.
+Rather than asking the developer to paste a LAN IP, the client reads
+`Constants.expoConfig.hostUri` - the address that served the JavaScript bundle,
+which is by definition the development machine. `EXPO_PUBLIC_API_URL` overrides
+it for a deployed API.
+
+---
+
+## Mobile: Metro needs explicit monorepo configuration
+
+Metro does not follow workspace symlinks by default, so importing
+`@cargovibe/shared` fails without `metro.config.js` setting `watchFolders` and
+`nodeModulesPaths`.
+
+Relative imports in the mobile app also omit file extensions, unlike the
+backend: the API compiles under Node16 resolution, which requires the `.js`
+suffix, while Metro resolves extensionless imports and does not map `.js` back
+to `.tsx`.
+
+---
+
 ## Monorepo: npm workspaces
 
 No Turborepo or Nx. Three packages, no build pipeline worth orchestrating.
