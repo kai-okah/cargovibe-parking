@@ -15,7 +15,7 @@ Requires **Node 18+** and the **Azure Functions Core Tools v4**
 
 ```bash
 npm install
-npm test          # 158 tests, ~1s
+npm test          # 158 tests
 ```
 
 **Terminal 1 - the API** (http://localhost:7071)
